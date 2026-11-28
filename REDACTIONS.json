@@ -1,0 +1,8 @@
+[
+ {
+  "file": "experiments/project_robustness/prepare_fav.py",
+  "frozen_sha256": "083a8b1048fdca69b30d1d728ad0d90a819d79bb7ac0b5f20f4aa199f4895bad",
+  "redacted_sha256": "2f30a672b02c67d7399367b935d583463200c38713aa86046d54f7adec7449a8",
+  "what": "absolute paths in the cluster home directory (POI and FFMPEG constants) replaced by placeholders; no other change"
+ }
+]
