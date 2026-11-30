@@ -1,0 +1,3 @@
+train 749 clips 31968 frames {'real': 250, 'wav2lip': 176, 'fsgan': 163, 'faceswap': 160} identities 250
+val 100 clips 1600 frames {'real': 50, 'wav2lip': 19, 'faceswap': 22, 'fsgan': 9} identities 50
+test 400 clips 6400 frames {'real': 200, 'faceswap': 68, 'fsgan': 63, 'wav2lip': 69} identities 200

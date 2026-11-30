@@ -1,0 +1,9 @@
+dataset,model,lr,params,train_hours_mean,cpu_latency_ms_batch1,threads,val_criterion_mean
+fmnist,cnn,0.003,105866,0.14,0.16,8,0.9299
+fmnist,full,0.003,11028394,7.18,16.81,32,0.9539
+fmnist,small_lkp,0.006,11005354,7.07,16.54,32,0.9552
+fmnist,no_lkp,0.006,11000170,7.95,15.62,32,0.9551
+fav,cnn,0.0003,1610914,0.26,0.42,8,0.8355
+fav,full,0.003,11025602,1.46,16.69,32,0.8816
+fav,small_lkp,0.003,11002562,1.43,16.47,32,0.8785
+fav,no_lkp,0.003,10997378,1.4,15.88,32,0.8873
