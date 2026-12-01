@@ -1,0 +1,134 @@
+{
+  "study": "CSBP711 course project (Option 3, robustness and trustworthy AI): does LSNet's large-kernel perception make image classifiers more robust to corruption?",
+  "protocol_version": 1,
+  "written_before_running": "2026-11-09",
+  "research_question": "Does LSNet's 7x7 large-kernel perception (LKP) retain more accuracy/AUC than a 3x3 LKP, no LKP and a tuned small CNN when test images are corrupted, on Fashion-MNIST and on FakeAVCeleb face frames, with every model trained by the same tuned recipe?",
+  "pilot_disclosure": "A feasibility pilot (experiments/project_probe, 2026-11-09) evaluated existing Fashion-MNIST checkpoints on the corrupted VALIDATION split and trained one seed per model on a 64 px FakeAVCeleb split with a different identity split. It motivated the hypotheses below. No test image of this study's splits has been scored.",
+  "hypotheses": {
+    "H1_occlusion": "7x7 minus 3x3 accuracy (Fashion-MNIST) is positive under occlusion and grows with occlusion size (pilot: positive under the strong recipe at 8-16 px).",
+    "H2_clean": "On clean images 7x7, 3x3 and no LKP differ by less than 0.5 pp (Fashion-MNIST) / 2 AUC points (FakeAVCeleb).",
+    "H3_noise": "LSNet variants lose more accuracy/AUC under additive noise than the small CNN (pilot: both datasets).",
+    "H4_transfer": "On FakeAVCeleb, 7x7 minus 3x3 AUC is positive under block-wise occlusion (BW) and video compression (VC)."
+  },
+  "models": {
+    "cnn": "Assignment 1 CNN (conv16-pool-conv32-pool-fc64); for 3-channel 112 px input only the first conv input channels and the flatten size change",
+    "full": "LSNet-T (official code, commit cbe737c), widths 64/128/256/384, depths 0/2/8/10, 7x7 LKP",
+    "small_lkp": "same, LKP depthwise conv 3x3",
+    "no_lkp": "same, LKP depthwise conv removed (BN kept)"
+  },
+  "lsnet_input_adaptation": {
+    "fmnist": "28x28x1, all stem strides 1 (Assignment 2 adapter): feature maps 28/14/7/4",
+    "fav": "112x112x3, stem strides 2,2,1: feature maps 28/14/7/4, the same sizes as official LSNet-T at 224 px"
+  },
+  "ska_backend": "reference (pure PyTorch) for every run, CPU nodes; the GPU partition was fully allocated. Same parameter-free operation as the Triton kernel.",
+  "datasets": {
+    "fmnist": {
+      "train_val": "audited_v2 data/prepared/train_val.npz (53,979 / 5,998)",
+      "train_val_sha256": "71cba7be7a7ae5ffcc4c8cd78f5b00ba1801d736d0640959a10d99cd93958aa1",
+      "test": "official 10,000 (reused benchmark from Assignments 1-2; never scored under corruption)",
+      "test_sha256": "1d11fe7236c4185fd1548a76f6bf8c102c3f310bc437ab4ef3243b5f6d17ac04"
+    },
+    "fav": {
+      "source": "FakeAVCeleb v1.2 (read-only copy in the POI project)",
+      "split": "identity-disjoint, sha256('csbp711-v1:'+id) order inside each of the 10 race x gender cells of 50: 25 train / 5 val / 20 test (250 / 50 / 200 identities)",
+      "clips": "train: the identity's real clip + 2 visual fakes of different methods; val/test: real clip + 1 visual fake. Fakes from FakeVideo-RealAudio (wav2lip, fsgan, faceswap), method order rotated by identity; fsgan only if its donor identity is in the same split",
+      "frames": "uniformly spaced: train 64 per real clip and 32 per fake clip (equal class frames), val and test 16 per clip; 224 -> 112 px (cv2 INTER_AREA), RGB"
+    }
+  },
+  "recipe": {
+    "fmnist": {
+      "optimizer": "AdamW",
+      "weight_decay": 0.025,
+      "epochs": 100,
+      "warmup_epochs": 5,
+      "schedule": "cosine",
+      "batch": 256,
+      "augment": "random crop from 4 px zero padding + horizontal flip",
+      "checkpoint": "final epoch"
+    },
+    "fav": {
+      "optimizer": "AdamW",
+      "weight_decay": 0.025,
+      "epochs": 30,
+      "warmup_epochs": 3,
+      "schedule": "cosine",
+      "batch": 128,
+      "augment": "random crop from 8 px zero padding + horizontal flip",
+      "checkpoint": "final epoch"
+    }
+  },
+  "tuning": {
+    "stage": 1,
+    "seed": 42,
+    "grid": {
+      "cnn": [
+        0.0003,
+        0.001,
+        0.003
+      ],
+      "lsnet": [
+        0.001,
+        0.003,
+        0.006
+      ]
+    },
+    "criterion": "fmnist: clean validation accuracy at the final epoch; fav: clean validation clip AUC averaged over the last 5 epochs",
+    "tie_rule": "within 0.1 pp (fmnist) / 0.5 AUC points (fav) of the best: keep the smaller learning rate",
+    "never_used": "corrupted data and test data are not used for any choice",
+    "edge_rule": "Amendment 1 (2026-11-09, written while stage-1 runs were in progress and before any selection): if the selected rate is the largest grid value, one extra rate (2x that value: CNN 0.006, LSNet 0.012) is trained with seed 42 and selection is repeated over the extended grid. Validation data only."
+  },
+  "final_runs": {
+    "stage": 2,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "note": "seed 42 at the selected rate is the tuning run itself"
+  },
+  "freeze": "After all final runs finish, every selected final checkpoint is hashed into frozen.json before any test array is loaded.",
+  "corruptions": {
+    "fmnist": {
+      "jpeg_quality": [
+        90,
+        70,
+        50,
+        30,
+        10
+      ],
+      "occlusion_px": [
+        4,
+        8,
+        12,
+        16
+      ],
+      "noise_sigma": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "blur_radius": [
+        0.5,
+        1.0,
+        1.5
+      ],
+      "details": "occlusion = black square, top-left uniform in the image, seed 711+size; noise = Gaussian in [0,1] units, seed 711+1000*sigma, clipped and re-quantised; blur = PIL GaussianBlur"
+    },
+    "fav": {
+      "types": "DeeperForensics-1.0 official operators (vendored in the POI project): CS, CC, BW, GNC, GB, JPEG (pixelation), VC (libx264 CRF)",
+      "levels": "official 5 levels; BW multiplier floored at 1 for 224 px clips; applied to the 224 px frame before resizing; RNG seeded per clip and type"
+    }
+  },
+  "metrics": {
+    "fmnist": "top-1 accuracy; robustness summary = mean accuracy over the 17 corrupted conditions; also accuracy drop from clean",
+    "fav": "clip-level ROC AUC (clip score = mean frame P(fake)); robustness summary = mean AUC over the 35 DeeperForensics conditions",
+    "cost": "parameters, training wall time, CPU inference time per image"
+  },
+  "inference": {
+    "per_seed": "report every seed's difference",
+    "interval": "paired bootstrap, 2000 resamples, seed 711, scores averaged over the 5 seeds first; unit = test near-duplicate group (fmnist) / identity (fav)",
+    "claim_rule": "an effect is claimed only if the 95% interval excludes 0 AND at least 4 of 5 seeds have the same sign"
+  }
+}
