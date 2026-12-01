@@ -65,8 +65,8 @@ Without the datasets it checks that the code matches the frozen hashes, that tes
 
 ## Contributions
 
-[Member 1] was responsible for the research question and study design: the validation-only pilot that produced H1–H4, the protocol, the training recipe and learning-rate selection, the 59 training runs and the checkpoint freeze, and assembled the report.
-[Member 2] was responsible for the data and the main comparison: the identity-disjoint FakeAVCeleb split, the test-time corruptions, scoring of the frozen runs, Table I and Fig. 1, and prepared the slides.
-[Member 3] was responsible for the statistical analysis: the paired bootstrap and seed rule, the LKP ablation and seed-variance results, Figs. 2–4, the limitations and the verification script.
+Yingfeng Wang was responsible for the research question and study design: the validation-only pilot that produced H1–H4, the protocol, the training recipe and learning-rate selection, the 59 training runs and the checkpoint freeze, and assembled the report.
+Chenye Yang was responsible for the data and the main comparison: the identity-disjoint FakeAVCeleb split, the test-time corruptions, scoring of the frozen runs, Table I and Fig. 1, and prepared the slides.
+Tianyi Wang was responsible for the statistical analysis: the paired bootstrap and seed rule, the LKP ablation and seed-variance results, Figs. 2–4, the limitations and the verification script.
 
 AI assistants were used for code, experiment orchestration and drafting; see the report's AI-use statement.
