@@ -1,0 +1,12 @@
+# Datasets are not redistributed (FakeAVCeleb terms; Fashion-MNIST split from Assignment 1). See README.md.
+experiments/audited_v2/data/
+experiments/project_robustness/fav_data/
+# Official LSNet code has no licence; fetch it with experiments/assignment2_lsnet/fetch_lsnet.sh
+experiments/assignment2_lsnet/vendor/
+# Checkpoints stay on the cluster
+*.pt
+# Local clutter
+__pycache__/
+*.pyc
+.DS_Store
+~$*
